@@ -390,8 +390,31 @@ def som_ids_to_box(ids, rows: int = 4, cols: int = 4):
     - ids không phải list/tuple (None, số 6, chuỗi "16", dict...) -> None, không đoán ý model;
     - không còn id hợp lệ nào -> None.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: som_ids_to_box")
+    if not isinstance(ids, (list, tuple)) or rows <= 0 or cols <= 0:
+        return None
+    total = rows * cols
+    valid: list[int] = []
+    for v in ids:
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, int):
+            idx = v
+        elif isinstance(v, str) and v.strip().lstrip("+-").isdigit():
+            idx = int(v.strip())
+        else:
+            continue
+        if 1 <= idx <= total:
+            valid.append(idx)
+    if not valid:
+        return None
+    rs = [(idx - 1) // cols for idx in valid]
+    cs = [(idx - 1) % cols for idx in valid]
+    return [
+        int(round(min(cs) * 1000.0 / cols)),
+        int(round(min(rs) * 1000.0 / rows)),
+        int(round((max(cs) + 1) * 1000.0 / cols)),
+        int(round((max(rs) + 1) * 1000.0 / rows)),
+    ]
 
 
 def som_oracle_iou(gold_box, rows: int = 4, cols: int = 4) -> float:
@@ -416,8 +439,17 @@ def laplacian_variance(image: Image.Image) -> float:
     - PIL giữ nguyên pixel viền khi lọc -> cắt bỏ viền 1 px trước khi tính (ảnh < 3x3 trả 0.0);
     - trả về phương sai (population variance) của ảnh đã lọc, làm tròn 2 chữ số. Ảnh càng mờ -> càng nhỏ.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: laplacian_variance")
+    gray = image.convert("L")
+    w, h = gray.size
+    if max(w, h) > 1024:
+        scale = 1024.0 / max(w, h)
+        gray = gray.resize((max(1, int(round(w * scale))), max(1, int(round(h * scale)))), Image.Resampling.BILINEAR)
+        w, h = gray.size
+    if w < 3 or h < 3:
+        return 0.0
+    filtered = gray.filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=8, offset=128))
+    inner = filtered.crop((1, 1, w - 1, h - 1))
+    return round(ImageStat.Stat(inner).var[0] * 64.0, 2)
 
 
 def blur_gate_table(rows: list[dict], thresholds) -> list[dict]:

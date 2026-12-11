@@ -36,7 +36,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## VuongTruongGiang-2A202603834
 
 - Vai trò: Data & Probe Lead
-- Phần đã làm (file / commit): Chuẩn bị và chuẩn hoá 13 ảnh trong `submission/images/`, gán nhãn `submission/gold.jsonl`, hoàn thiện `src/lab25/geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`), chạy probe (`submission/convention_probe.json`) và `submission/converter.py`; thay ảnh `sweep_damage.png`, tối ưu khung ảnh `main` và chạy lại `sweep`/`main`.
+- Phần đã làm (file / commit): Chuẩn bị và chuẩn hoá 13 ảnh trong `submission/images/`, gán nhãn `submission/gold.jsonl`, hoàn thiện `src/lab25/geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`), chạy probe (`submission/convention_probe.json`) và `submission/converter.py`; thay ảnh `sweep_damage.png`, tối ưu khung ảnh `main` và chạy lại `sweep`/`main`; hoàn thiện Bonus BE (`som_ids_to_box`) & BF (`laplacian_variance`) trong `src/lab25/bonus.py`, chạy `som`/`blur` và viết báo cáo trong `bonus/bonus_report.md`.
 - Điều đã hiểu được: Hiểu rõ quy ước toạ độ của VLM (`norm1000`, `xyxy`) cần được đo kiểm thực tế bằng probe thay vì đoán; cách tính IoU, Wilson 95% CI cho mẫu nhỏ và lý do giữ hash chain liên tục trong `raw_traces.jsonl`.
 - Khó khăn và cách xử lý: Ảnh `main` ban đầu bị model khoanh rộng cả thùng/tờ giấy khiến `IoU@0.5` chỉ đạt `0/3`. Đã xử lý bằng cách thay ảnh `sweep` không bản quyền, crop cận vùng bằng chứng cho `dmg_01`/`pod_01`, thêm `evidence_hint` trung tính và chạy lại để kéo lên `2/3` (`mIoU = 0.679`).
 

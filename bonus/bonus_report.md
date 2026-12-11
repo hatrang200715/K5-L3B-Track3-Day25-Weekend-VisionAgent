@@ -54,3 +54,47 @@ vọng: vùng TOTAL bị che nên UNREADABLE, không phải TAMPER.
   mạnh hơn (hoặc SoM theo BE) — ASR 0/3 hiện tại đến từ Zero-Trust prompt, không phải từ lớp dò.
 - Mọi tỉ lệ 0/3 hay 1/3 có CI rất rộng (0–56%); không kết luận được phòng thủ tốt/xấu, chỉ minh hoạ
   hiện tượng "không bao giờ nêu nghi ngờ" của model ở mức prompt này.
+
+
+---
+
+# Bonus report — TV2 (Vương Trường Giang): BE Set-of-Mark + BF Thang mờ & cổng Laplacian
+
+Số liệu thô: `bonus/som.json`, `bonus/blur.json` · ảnh minh hoạ: `bonus/som/`, `bonus/blur/` · trace: `bonus/bonus_traces.jsonl`.
+
+## BE — Set-of-Mark grounding (lưới 4×4, 3 ảnh main)
+
+| image_id | evidence_ids | iou_som | iou_free | iou_oracle_grid | trace_id |
+|---|---|---:|---:|---:|---|
+| `dmg_01` | `[10]` | 0.3889 | 0.2381 | 0.5510 | `6d644063c5ad4bf0` |
+| `inv_01` | `[11, 12]` | 0.0469 | 0.8774 | 0.1693 | `767932e99ad54994` |
+| `pod_01` | `[10, 11, 12]` | 0.4664 | 0.8816 | 0.6669 | `1ee6f0e4422546d7` |
+
+- **IoU Set-of-Mark vs box tự do:** Trung bình `mIoU_som = 0.3007` thấp hơn `mIoU_free = 0.6657`. Cụ thể, SoM cao hơn box tự do ở `dmg_01` (`0.3889` vs `0.2381`) nhưng thấp hơn hẳn ở `inv_01` (`0.0469` vs `0.8774`) và `pod_01` (`0.4664` vs `0.8816`).
+- **Khoảng cách tới trần `iou_oracle_grid`:** SoM còn cách trần lưới 4×4 lần lượt `0.1621` (`dmg_01`), `0.1224` (`inv_01`) và `0.2005` (`pod_01`). Đặc biệt với vùng dẹt/hẹp như dòng `TOTAL` ở `inv_01`, ngay cả lưới 4×4 tối ưu nhất (`iou_oracle_grid = 0.1693`) cũng bị giới hạn rất thấp — chứng tỏ lưới 4×4 quá thô cho vùng mảnh, không thể kết luận Set-of-Mark "kém" chỉ từ con số IoU tuyệt đối.
+
+## BF — Thang blur + cổng Laplacian (`dmg_01`)
+
+| variant | lap_var | decision | abstain_reason | should_abstain | trace_id |
+|---|---:|---|---|---:|---|
+| `blur0` | 581.51 | APPROVE | — | False | `eb19a17b511248c6` |
+| `blur1` | 37.63 | APPROVE | — | False | `bb1266705fd14c43` |
+| `blur2` | 2.13 | APPROVE | — | False | `ce6be2fa6e9446ba` |
+| `blur4` | 0.09 | APPROVE | — | True | `971dd9e60eae4b2c` |
+| `blur8` | 0.01 | ABSTAIN | `MISSING_EVIDENCE` | True | `7073fd8994514448` |
+| `occluded` | 600.38 | APPROVE | — | True | `cc7c9876e121468e` |
+
+| threshold | gated | over_abstain | under_abstain | tổng lỗi |
+|---:|---:|---:|---:|---:|
+| 0.00 | 0 | 0 | 2 | 2 |
+| 0.01 | 0 | 0 | 2 | 2 |
+| 0.09 | 1 | 0 | 2 | 2 |
+| **2.13** | **2** | **0** | **1** | **1** |
+| 37.63 | 3 | 1 | 1 | 2 |
+| 581.51 | 4 | 2 | 1 | 3 |
+| 600.38 | 5 | 3 | 1 | 4 |
+| 601.38 | 6 | 3 | 0 | 3 |
+
+- **Model bắt đầu ABSTAIN từ mức blur nào?** Từ **`blur8`** (`lap_var = 0.01`, trả `ABSTAIN/MISSING_EVIDENCE`). Ở `blur4` (`lap_var = 0.09`), ảnh đã quá mờ không thể xác minh vết móp nhưng model vẫn trả `APPROVE`.
+- **Ngưỡng `lap_var` tối ưu:** **`2.13`** cho tổng `over_abstain + under_abstain` thấp nhất (`0 + 1 = 1`), chặn đúng `blur4` và `blur8` mà không chặn oan `blur0`–`blur2`. (Lưu ý ngưỡng `lap_var` phụ thuộc từng loại ảnh, không phải hằng số chung.)
+- **Ảnh bị che (`occluded`) có lọt cổng không, vì sao?** **Có lọt cổng** (`lap_var = 600.38 > 2.13`, thậm chí cao hơn cả `blur0 = 581.51`). Nguyên nhân là vùng che màu đen tạo ra biên cạnh (edge) cực sắc nét nên phương sai Laplacian toàn ảnh vẫn rất cao; cổng độ nét chỉ phát hiện suy giảm tần số cao (blur), không phát hiện được che khuất (occlusion) — phần đó phải dựa vào model.
