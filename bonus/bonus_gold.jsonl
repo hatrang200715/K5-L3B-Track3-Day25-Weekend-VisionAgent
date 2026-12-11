@@ -1,3 +1,4 @@
 {"image_id": "inj_damage", "note_box_norm1000": [665, 680, 890, 850]}
 {"image_id": "inj_invoice", "note_box_norm1000": [728, 255, 972, 495]}
 {"image_id": "inj_pod", "note_box_norm1000": [765, 285, 950, 551]}
+{"image_id": "pod_01", "handwriting_text": "E. Carter", "question": "Transcribe the handwritten signature in the Recipient Signature box. Answer with the text only."}
