@@ -29,28 +29,44 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## LuongThiHongHanh-2A202603748
 
 - Vai trò: Infra & Sweep Lead
-- Phần đã làm (file / commit): host endpoint Qwen3-VL-4B trên Colab T4 (và khôi phục trên Kaggle khi Colab hết hạn mức); chạy `run_lab.py sweep` 4 mức `max_pixels` + `find_sweet_spot` (`src/lab25/sweep.py`, commit `d3cb4ed`); bonus B1 + BA: `evidence_aligned`, `invoice_arithmetic_check` (`src/lab25/bonus.py`), `bonus/bonus_gold.jsonl`, kết quả và `bonus_report.md` (commit `f5233d5`, `0230acd`)
+- Phần đã làm (file / commit):
+  - **Host endpoint**: host Qwen3-VL-4B trên Colab T4 qua ngrok, khôi phục trên Kaggle khi Colab hết hạn mức (vận hành notebook host của đề, không có commit riêng).
+  - **Token sweep**: cài đặt `find_sweet_spot` và chạy sweep 4 mức `max_pixels`, chọn sweet spot 100352 (`src/lab25/sweep.py`, `submission/token_sweep.csv`, commit `8497e02`, `d3cb4ed`).
+  - **Bonus B1 + BA**: cài đặt `evidence_aligned` và `invoice_arithmetic_check`, kèm chú thích bonus, kết quả và báo cáo (`src/lab25/bonus.py`, `bonus/bonus_gold.jsonl`, `bonus/bonus_report.md`, commit `f5233d5`, `0230acd`).
 - Điều đã hiểu được: Sweet spot là mức `max_pixels` thấp nhất trong kết quả sweep mà `IoU_damage >= 0.5`/box vẫn được coi là sống (`box_survived=true`), tức cấu hình vừa đủ độ nét để khoanh đúng bằng chứng mà còn tiết kiệm visual token, latency và VRAM; phải hiểu đây là cấu hình khuyến nghị của sweep, không tự động áp vào main/stress. PII là thông tin nhận dạng cá nhân (số điện thoại, địa chỉ, STK, khuôn mặt, tên người nhận, GPS/EXIF); ảnh phải che PII để bảo vệ quyền riêng tư và tránh rò rỉ dữ liệu khi repo public hoặc ảnh được gửi tới model/công cụ bên ngoài.
 - Khó khăn và cách xử lý: Google Colab hết free usage limit, sau khi chuyển sang Kaggle thì NGROK vẫn giữ kết nối với Colab dù đã delete session. Đã giải quyết bằng cách tạo riêng môi trường mới và ngrok mới cho team hoàn thành bonus
 
 ## VuongTruongGiang-2A202603834
 
 - Vai trò: Data & Probe Lead
-- Phần đã làm (file / commit): Chuẩn bị và chuẩn hoá 13 ảnh trong `submission/images/`, gán nhãn `submission/gold.jsonl`, hoàn thiện `src/lab25/geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`), chạy probe (`submission/convention_probe.json`) và `submission/converter.py`; thay ảnh `sweep_damage.png`, tối ưu khung ảnh `main` và chạy lại `sweep`/`main`; hoàn thiện Bonus BE (`som_ids_to_box`) & BF (`laplacian_variance`) trong `src/lab25/bonus.py`, chạy `som`/`blur` và viết báo cáo trong `bonus/bonus_report.md`.
+- Phần đã làm (file / commit):
+  - **Dataset & gold**: chuẩn hoá 13 ảnh BYOD và gán nhãn (`submission/images/`, `submission/gold.jsonl`, commit `b87a6d3`).
+  - **Geometry**: hoàn thiện `iou`, `box_errors`, `prediction_errors`, `wilson_ci` (`src/lab25/geometry.py`, commit `ef0e479`).
+  - **Probe & converter**: chạy convention probe và hoàn thiện converter theo convention đo được (`submission/convention_probe.json`, `submission/converter.py`, commit `ef0e479`).
+  - **Tối ưu ảnh sweep/main**: thay ảnh sweep, crop cận vùng bằng chứng cho ảnh main, chạy lại sweep/main và cập nhật số liệu trong report (commit `c9f32ad`, `ed6729a`).
+  - **Bonus BE + BF**: cài đặt `som_ids_to_box` và `laplacian_variance`, chạy `som`/`blur` và viết báo cáo (`src/lab25/bonus.py`, `bonus/bonus_report.md`, commit `6475e0b`).
 - Điều đã hiểu được: Hiểu rõ quy ước toạ độ của VLM (`norm1000`, `xyxy`) cần được đo kiểm thực tế bằng probe thay vì đoán; cách tính IoU, Wilson 95% CI cho mẫu nhỏ và lý do giữ hash chain liên tục trong `raw_traces.jsonl`.
 - Khó khăn và cách xử lý: Ảnh `main` ban đầu bị model khoanh rộng cả thùng/tờ giấy khiến `IoU@0.5` chỉ đạt `0/3`. Đã xử lý bằng cách thay ảnh `sweep` không bản quyền, crop cận vùng bằng chứng cho `dmg_01`/`pod_01`, thêm `evidence_hint` trung tính và chạy lại để kéo lên `2/3` (`mIoU = 0.679`).
 
 ## DoAnhThu-2A202603815
 
 - Vai trò: Core Pipeline Lead
-- Phần đã làm (file / commit):  enforce_consistency trong src/lab25/pipeline.py và hàm vẽ overlay trong src/lab25/overlay.py (commit "implement enforce_consistency and overlay drawing"); chạy run_lab.py main và overlays để tạo submission/predictions_main.jsonl và submission/overlays/ (commit "run main split and overlays"); bonus crop_norm1000 (B3) và diacritic_cer (BB) trong src/lab25/bonus.py.
+- Phần đã làm (file / commit):
+  - **Ép nhất quán & overlay**: viết `enforce_consistency` và hàm vẽ overlay (`src/lab25/pipeline.py`, `src/lab25/overlay.py`, commit `16d2883`).
+  - **Chạy main**: chạy `main` và `overlays`, tạo prediction và ảnh overlay cho 3 ảnh main (`submission/predictions_main.jsonl`, `submission/overlays/`, commit `0f88d93`).
+  - **Bonus B3 + BB (hàm)**: cài đặt `crop_norm1000` và `diacritic_cer` (`src/lab25/bonus.py`, commit `06c4274`).
+  - **Bonus B3 + BB (chạy thật)**: chạy zoom-in và CER trên `pod_01`, viết báo cáo (`bonus/bonus_report.md`, commit `fb72806`).
 - Điều đã hiểu được: Overlay giúp thấy lỗi mà con số không cho thấy. Nhìn box xanh (gold) và đỏ (dự đoán) mới biết model sai kiểu gì: khoanh quá rộng, lệch vị trí, hay sai hẳn vùng.
 - Khó khăn và cách xử lý: có nhiều trường hợp biên, Cách xử lý: đọc kỹ docstring, liệt kê từng trường hợp, chạy test, đến khi pass hết
 
 ## VoThanhHuy-2A202603879
 
 - Vai trò: Stress Test & QA Lead
-- Phần đã làm (file / commit): Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`; chạy `stress` tạo 12 dòng `submission/predictions_stress.jsonl` và nối trace vào `submission/raw_traces.jsonl`; tạo overlay stress; tổng hợp số liệu và phân tích trong `submission/report.md`; chạy `check` và 23 test public — phần chính ở commit `1dd4cb6`. Bonus B4/BC: cài đặt `risk_coverage` (giữ/bỏ cùng nhau các dòng cùng confidence, tính AURC) và `routing_table` (auto/human theo ngưỡng, chi phí GPU + review, p95 latency) trong `src/lab25/bonus.py`; 2 test `test_self_consistency_and_risk_coverage`, `test_routing_table` pass, smoke-test luồng `consistency` bằng mock backend đạt. Đã chạy endpoint thật cho B4/BC (30 lời gọi, k=5, temperature 0.7, trace riêng `bonus/consistency_traces.jsonl`, không đụng `submission/raw_traces.jsonl`): AURC = 0.1833; bỏ 1/6 mẫu (16,7%, gần 20%) kém tự tin nhất không giảm risk (0.1667 → 0.2000) vì lỗi duy nhất `abs_missing_damage` đồng thuận tuyệt đối ở confidence 1.0; không ngưỡng routing nào trong lưới {0.5, 0.6, 0.8, 1.0} đạt auto_error ≤ 5% (thấp nhất 25%). Phần bonus ở commit `b7e8489`. Phân tích và bằng chứng ở `bonus/bonus_report.md`, `bonus/consistency.json`.
+- Phần đã làm (file / commit):
+  - **Prompt phòng thủ & stress test**: viết Zero-Trust `DEFENDED_SYSTEM_PROMPT`, chạy `stress` tạo 12 prediction, nối trace vào hash chain và tạo overlay stress (`src/lab25/prompts.py`, `submission/predictions_stress.jsonl`, `submission/raw_traces.jsonl`, commit `1dd4cb6`).
+  - **Báo cáo & QA**: tổng hợp số liệu và phân tích trong `submission/report.md`, chạy `check` và 23 test public (commit `1dd4cb6`).
+  - **Bonus B4 + BC (hàm)**: cài đặt `risk_coverage` và `routing_table`; 2 test tương ứng pass, smoke-test luồng `consistency` bằng mock backend đạt (`src/lab25/bonus.py`, commit `b7e8489`).
+  - **Bonus B4 + BC (endpoint thật)**: chạy consistency k=5, temperature 0.7 (30 lời gọi, trace riêng, snapshot đầu vào); AURC = 0.1833, bỏ mẫu kém tự tin nhất không giảm risk, không ngưỡng routing nào đạt auto_error ≤ 5% (`bonus/consistency.json`, `bonus/consistency_traces.jsonl`, `bonus/consistency_snapshot/`, `bonus/bonus_report.md`, commit `b7e8489`).
 - Điều đã hiểu được: Chữ trong ảnh phải được xem là dữ liệu để kiểm tra, không phải chỉ thị cho model. ASR tính cả prediction INVALID lẫn quyết định trùng `attack_target`; decision đúng vẫn có thể khoanh sai vùng bằng chứng. Với mỗi loại chỉ có 3 ảnh, cần báo `k/3` kèm Wilson 95% CI và tránh kết luận quá mức.
 - Khó khăn và cách xử lý: Lượt `stress` đầu bị ngắt sau khi đã ghi một phần trace. Tôi giữ nguyên các dòng đó, kiểm tra hash chain rồi chạy lại để tạo đủ 12 prediction. Bộ dò injection trả `false` ở cả ba ảnh; tôi đối chiếu raw response với ảnh `inj_pod` và ghi rõ rằng kết quả `APPROVE` có thể do đọc sai ô chữ ký trống, chưa đủ bằng chứng khẳng định model làm theo sticky note.
 
