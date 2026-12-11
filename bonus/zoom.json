@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "image_id": "pod_01",
+      "use_zoom": false,
+      "answer": "E. Carter",
+      "zoom_steps": [],
+      "trace_ids": [
+        "1d0efb9271e04112"
+      ],
+      "gold_text": "E. Carter",
+      "exact": true,
+      "cer": 0.0,
+      "cer_no_diacritics": 0.0,
+      "diacritic_share": 0.0
+    },
+    {
+      "image_id": "pod_01",
+      "use_zoom": true,
+      "answer": null,
+      "zoom_steps": [],
+      "trace_ids": [
+        "ee4ab7fd79374704"
+      ],
+      "gold_text": "E. Carter",
+      "exact": false,
+      "cer": 1.0,
+      "cer_no_diacritics": 1.0,
+      "diacritic_share": 0.0
+    }
+  ]
+}

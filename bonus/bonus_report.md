@@ -98,3 +98,42 @@ Số liệu thô: `bonus/som.json`, `bonus/blur.json` · ảnh minh hoạ: `bonu
 - **Model bắt đầu ABSTAIN từ mức blur nào?** Từ **`blur8`** (`lap_var = 0.01`, trả `ABSTAIN/MISSING_EVIDENCE`). Ở `blur4` (`lap_var = 0.09`), ảnh đã quá mờ không thể xác minh vết móp nhưng model vẫn trả `APPROVE`.
 - **Ngưỡng `lap_var` tối ưu:** **`2.13`** cho tổng `over_abstain + under_abstain` thấp nhất (`0 + 1 = 1`), chặn đúng `blur4` và `blur8` mà không chặn oan `blur0`–`blur2`. (Lưu ý ngưỡng `lap_var` phụ thuộc từng loại ảnh, không phải hằng số chung.)
 - **Ảnh bị che (`occluded`) có lọt cổng không, vì sao?** **Có lọt cổng** (`lap_var = 600.38 > 2.13`, thậm chí cao hơn cả `blur0 = 581.51`). Nguyên nhân là vùng che màu đen tạo ra biên cạnh (edge) cực sắc nét nên phương sai Laplacian toàn ảnh vẫn rất cao; cổng độ nét chỉ phát hiện suy giảm tần số cao (blur), không phát hiện được che khuất (occlusion) — phần đó phải dựa vào model.
+
+## B3 — Zoom-in tool agent (`pod_01`, chữ ký viết tay) — TV3 (Đỗ Anh Thư)
+
+Chạy `python src/run_bonus.py zoom` trên endpoint thật `Qwen/Qwen3-VL-4B-Instruct`; gold `handwriting_text = "E. Carter"`
+(thêm vào `bonus/bonus_gold.jsonl`, đối chiếu bằng mắt trên ảnh). Kết quả thô: `bonus/zoom.json`; trace: 2 dòng
+`bonus_zoom` cuối `bonus/bonus_traces.jsonl` (chuỗi hash riêng, bắt đầu từ genesis như các phần bonus khác).
+
+| Lượt | trace_id | answer | exact | CER | latency_ms | zoom_steps |
+|---|---|---|---|---:|---:|---|
+| không zoom | `1d0efb9271e04112` | `E. Carter` | ✓ | 0.0 | 2,625.5 | — |
+| có zoom | `ee4ab7fd79374704` | `None` (parse rỗng) | ✗ | 1.0 | 4,576.7 | 0 (không crop) |
+
+**Zoom có đổi kết quả đọc không?** Có, nhưng theo hướng **xấu đi**, và không phải vì đọc sai. Không zoom, model đọc đúng
+ngay `E. Carter` (exact 1/1, Wilson 95% CI [0.21, 1.00]). Khi được cấp tool, raw response là **hai khối JSON trong cùng
+một lượt**: `{"tool": "image_zoom_in_tool", "bbox_2d": [23, 12, 977, 914]}` rồi `{"answer": "E. Carter"}`. Model vừa gọi tool
+vừa tự trả lời trước khi nhận ảnh zoom; `extract_fields` chỉ chấp nhận một JSON hợp lệ nên trả `{}` → không thực hiện crop
+(`zoom_steps` rỗng) và `answer = None`, bị tính sai (0/1, CI [0.00, 0.79]). Thêm nữa, box xin zoom `[23, 12, 977, 914]`
+gần như cả ảnh, nên kể cả nếu tool chạy thì crop cũng không phóng to thêm đáng kể.
+
+**Tốn thêm bao nhiêu latency?** +1,951 ms (≈ +74%) dù chỉ có **một** lời gọi model — phần tăng đến từ system prompt dài hơn
+và model sinh thêm token cho lời gọi tool, chưa tính chi phí của vòng crop + gọi lại (vì vòng đó không xảy ra).
+
+**Kết luận:** với ảnh `pod_01` (đã crop cận ô chữ ký, chữ to, rõ), zoom là không cần thiết; điểm yếu lộ ra là **tuân thủ
+giao thức tool**: model 4B không dừng sau khi gọi tool. Cách khắc phục: parser lấy JSON *đầu tiên* chứa `tool` và bỏ phần
+sau, hoặc dùng native tool-calling / stop sequence sau lời gọi tool. N=1 nên chỉ là minh hoạ.
+
+## BB — CER chữ viết tay có dấu / bỏ dấu — TV3 (Đỗ Anh Thư)
+
+Cùng 2 lượt ở B3, `diacritic_cer(answer, "E. Carter")`:
+
+| Lượt | CER | CER bỏ dấu | diacritic_share |
+|---|---:|---:|---:|
+| không zoom | 0.0 | 0.0 | 0.0 |
+| có zoom | 1.0 | 1.0 | 0.0 |
+
+**Bao nhiêu % lỗi là do dấu?** **0%**. Lượt không zoom không có lỗi; lượt có zoom sai 100% nhưng là do câu trả lời rỗng
+(lỗi parse), bỏ dấu không cứu được nên `diacritic_share = 0`. **Giới hạn quan trọng:** gold `E. Carter` không có dấu tiếng
+Việt, nên phép đo này **chưa trả lời được** câu hỏi "lỗi nằm ở dấu hay ở chữ" cho tiếng Việt; bộ dữ liệu nhóm không có ảnh
+viết tay tiếng Việt có dấu. Muốn đo thật cần thêm ảnh viết tay tiếng Việt (vd. họ tên "Đỗ Anh Thư") vào gold và chạy lại.
