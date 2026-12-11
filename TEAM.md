@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | TODO |
 | 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | Chuẩn bị/chuẩn hoá 13 ảnh BYOD, gán `gold.jsonl`, viết `geometry.py`, chạy probe & hoàn thiện `converter.py` |
-| 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | TODO |
+| 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | Viết enforce_consistency và vẽ overlay, chạy main + overlays |
 | 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -43,9 +43,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## DoAnhThu-2A202603815
 
 - Vai trò: Core Pipeline Lead
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm (file / commit):  enforce_consistency trong src/lab25/pipeline.py và hàm vẽ overlay trong src/lab25/overlay.py (commit "implement enforce_consistency and overlay drawing"); chạy run_lab.py main và overlays để tạo submission/predictions_main.jsonl và submission/overlays/ (commit "run main split and overlays"); bonus crop_norm1000 (B3) và diacritic_cer (BB) trong src/lab25/bonus.py.
+- Điều đã hiểu được: Overlay giúp thấy lỗi mà con số không cho thấy. Nhìn box xanh (gold) và đỏ (dự đoán) mới biết model sai kiểu gì: khoanh quá rộng, lệch vị trí, hay sai hẳn vùng.
+- Khó khăn và cách xử lý: có nhiều trường hợp biên, Cách xử lý: đọc kỹ docstring, liệt kê từng trường hợp, chạy test, đến khi pass hết
 
 ## VoThanhHuy-2A202603879
 
