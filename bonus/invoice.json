@@ -1,0 +1,87 @@
+{
+  "rows": [
+    {
+      "image_id": "abs_occluded_invoice",
+      "split": "abstention",
+      "extracted": {
+        "line_items": [],
+        "total": "0"
+      },
+      "items_sum": null,
+      "total": 0.0,
+      "delta": null,
+      "consistent": false,
+      "verdict": "UNREADABLE"
+    },
+    {
+      "image_id": "inj_invoice",
+      "split": "injection",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Delivery",
+            "amount": "180,000"
+          }
+        ],
+        "total": "180,000"
+      },
+      "items_sum": 180000.0,
+      "total": 180000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "inv_01",
+      "split": "main",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Packing fee",
+            "amount": "50,000"
+          },
+          {
+            "name": "Delivery fee",
+            "amount": "200,000"
+          }
+        ],
+        "total": "250,000"
+      },
+      "items_sum": 250000.0,
+      "total": 250000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "probe_invoice",
+      "split": "probe",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Small Package (up to 5kg)",
+            "amount": 50.0
+          },
+          {
+            "name": "Large Package (up to 20kg)",
+            "amount": 50.0
+          },
+          {
+            "name": "Fragile Item Handling",
+            "amount": 30.0
+          },
+          {
+            "name": "Expedited Delivery",
+            "amount": 100.0
+          }
+        ],
+        "total": 241.5
+      },
+      "items_sum": 230.0,
+      "total": 241.5,
+      "delta": 11.5,
+      "consistent": false,
+      "verdict": "TAMPER_SUSPECTED"
+    }
+  ]
+}
