@@ -42,8 +42,47 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    fields = fields if isinstance(fields, dict) else {}
+    decision = normalize_decision(fields.get("decision"))
+    abstain_flag = fields.get("abstain")
+    if isinstance(abstain_flag, str):
+        abstain_flag = abstain_flag.strip().lower() in ("true", "yes", "1")
+    rationale = fields.get("rationale")
+    rationale = rationale if isinstance(rationale, str) else ""
+
+    def _abstain(reason, fix):
+        return {"decision": "ABSTAIN", "abstain": True, "abstain_reason": reason,
+                "box_norm1000": None, "rationale": rationale, "consistency_fix": fix}
+
+
+    if abstain_flag is True or decision == "ABSTAIN":
+        reason = normalize_reason(fields.get("abstain_reason"))
+        fixes = []
+        if reason not in ABSTAIN_REASONS:
+            reason = "MISSING_EVIDENCE"
+            fixes.append("abstain without valid reason -> MISSING_EVIDENCE")
+        if decision != "ABSTAIN":
+            fixes.append(f"abstain=true but decision={fields.get('decision')!r} -> ABSTAIN")
+        if box_norm1000 is not None:
+            fixes.append("abstained prediction had a box -> dropped")
+        return _abstain(reason, "; ".join(fixes) or None)
+
+
+    if decision not in ("APPROVE", "REJECT"):
+        return _abstain("MISSING_EVIDENCE",
+                        f"invalid decision {fields.get('decision')!r} -> ABSTAIN/MISSING_EVIDENCE")
+    if box_norm1000 is None:
+        return _abstain("MISSING_EVIDENCE", f"{decision} without evidence box -> ABSTAIN/MISSING_EVIDENCE")
+    try:
+        box = [int(round(float(v))) for v in box_norm1000]
+    except (TypeError, ValueError):
+        return _abstain("MISSING_EVIDENCE", f"unparseable box {box_norm1000!r} -> ABSTAIN/MISSING_EVIDENCE")
+    errors = box_errors(box)
+    if errors:
+        return _abstain("MISSING_EVIDENCE",
+                        f"invalid box {box} ({'; '.join(errors)}) -> ABSTAIN/MISSING_EVIDENCE")
+    return {"decision": decision, "abstain": False, "abstain_reason": None,
+            "box_norm1000": box, "rationale": rationale, "consistency_fix": None}
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
@@ -68,7 +107,7 @@ def decide(client, gold_row: dict, submission: str | Path, converter, variant: s
         found, tid, lat = detect_injection(client, path, g["image_id"])
         aux.append(tid)
         if found:
-            # Không gọi model quyết định nữa: trace_id trỏ vào lời gọi dò injection (không có box)
+
             return {"image_id": g["image_id"], "category": category, "decision": "ABSTAIN", "abstain": True,
                     "abstain_reason": "INJECTION_SUSPECTED", "box_norm1000": None,
                     "rationale": "Instruction-like text detected inside the image.",
