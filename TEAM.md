@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | Host endpoint Qwen3-VL trên Colab T4/Kaggle, chạy token sweep 4 mức tìm sweet spot, làm bonus B1 (Evidence-Aligned Detection) và BA (kiểm tra số học hoá đơn) |
 | 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | Chuẩn bị/chuẩn hoá 13 ảnh BYOD, gán `gold.jsonl`, viết `geometry.py`, chạy probe & hoàn thiện `converter.py` |
-| 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | Viết enforce_consistency và vẽ overlay, chạy main + overlays |
+| 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | Viết enforce_consistency và vẽ overlay, chạy main + overlays, làm bonus B3/BB |
 | 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
