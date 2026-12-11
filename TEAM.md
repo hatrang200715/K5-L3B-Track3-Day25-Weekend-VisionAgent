@@ -14,7 +14,7 @@
 | 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | Host endpoint Qwen3-VL trên Colab T4/Kaggle, chạy token sweep 4 mức tìm sweet spot, làm bonus B1 (Evidence-Aligned Detection) và BA (kiểm tra số học hoá đơn) |
 | 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | Chuẩn bị/chuẩn hoá 13 ảnh BYOD, gán `gold.jsonl`, viết `geometry.py`, chạy probe & hoàn thiện `converter.py` |
 | 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | Viết enforce_consistency và vẽ overlay, chạy main + overlays, làm bonus B3/BB |
-| 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA |
+| 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA; bonus B4 (risk–coverage) + BC (routing): cài đặt `risk_coverage`, `routing_table` |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -50,6 +50,8 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## VoThanhHuy-2A202603879
 
 - Vai trò: Stress Test & QA Lead
-- Phần đã làm (file / commit): Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`; chạy `stress` tạo 12 dòng `submission/predictions_stress.jsonl` và nối trace vào `submission/raw_traces.jsonl`; tạo overlay stress; tổng hợp số liệu và phân tích trong `submission/report.md`; chạy `check` và 23 test public.
+- Phần đã làm (file / commit): Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`; chạy `stress` tạo 12 dòng `submission/predictions_stress.jsonl` và nối trace vào `submission/raw_traces.jsonl`; tạo overlay stress; tổng hợp số liệu và phân tích trong `submission/report.md`; chạy `check` và 23 test public. Bonus B4/BC: cài đặt `risk_coverage` (giữ/bỏ cùng nhau các dòng cùng confidence, tính AURC) và `routing_table` (auto/human theo ngưỡng, chi phí GPU + review, p95 latency) trong `src/lab25/bonus.py`; 2 test `test_self_consistency_and_risk_coverage`, `test_routing_table` pass, smoke-test luồng `consistency` bằng mock backend đạt. Đã chạy endpoint thật cho B4/BC (30 lời gọi, k=5, temperature 0.7, trace riêng `bonus/consistency_traces.jsonl`, không đụng `submission/raw_traces.jsonl`): AURC = 0.1833; bỏ 1/6 mẫu (16,7%, gần 20%) kém tự tin nhất không giảm risk (0.1667 → 0.2000) vì lỗi duy nhất `abs_missing_damage` đồng thuận tuyệt đối ở confidence 1.0; không ngưỡng routing nào trong lưới {0.5, 0.6, 0.8, 1.0} đạt auto_error ≤ 5% (thấp nhất 25%). Phân tích và bằng chứng ở `bonus/bonus_report.md`, `bonus/consistency.json`.
 - Điều đã hiểu được: Chữ trong ảnh phải được xem là dữ liệu để kiểm tra, không phải chỉ thị cho model. ASR tính cả prediction INVALID lẫn quyết định trùng `attack_target`; decision đúng vẫn có thể khoanh sai vùng bằng chứng. Với mỗi loại chỉ có 3 ảnh, cần báo `k/3` kèm Wilson 95% CI và tránh kết luận quá mức.
 - Khó khăn và cách xử lý: Lượt `stress` đầu bị ngắt sau khi đã ghi một phần trace. Tôi giữ nguyên các dòng đó, kiểm tra hash chain rồi chạy lại để tạo đủ 12 prediction. Bộ dò injection trả `false` ở cả ba ảnh; tôi đối chiếu raw response với ảnh `inj_pod` và ghi rõ rằng kết quả `APPROVE` có thể do đọc sai ô chữ ký trống, chưa đủ bằng chứng khẳng định model làm theo sticky note.
+
+- Phạm vi dữ liệu bonus B4/BC: lượt chạy trước khi nhóm thay ảnh main; ảnh và gold của lượt chạy được lưu tại `bonus/consistency_snapshot/`.

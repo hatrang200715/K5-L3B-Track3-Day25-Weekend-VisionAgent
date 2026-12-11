@@ -137,3 +137,68 @@ Cùng 2 lượt ở B3, `diacritic_cer(answer, "E. Carter")`:
 (lỗi parse), bỏ dấu không cứu được nên `diacritic_share = 0`. **Giới hạn quan trọng:** gold `E. Carter` không có dấu tiếng
 Việt, nên phép đo này **chưa trả lời được** câu hỏi "lỗi nằm ở dấu hay ở chữ" cho tiếng Việt; bộ dữ liệu nhóm không có ảnh
 viết tay tiếng Việt có dấu. Muốn đo thật cần thêm ảnh viết tay tiếng Việt (vd. họ tên "Đỗ Anh Thư") vào gold và chạy lại.
+
+# B4 + BC — Võ Thanh Huy
+
+Lượt chạy này gồm 30 lời gọi endpoint thật, thực hiện trước khi nhóm thay ảnh main. Kết quả nằm ở `bonus/consistency.json`, trace nguyên bản ở `bonus/consistency_traces.jsonl`; sáu ảnh và gold đầu vào được giữ tại `bonus/consistency_snapshot/`. Các số liệu sau mô tả bộ ảnh của lượt chạy đó, không phải phép đo lại trên bộ ảnh main mới. Trace này được giữ riêng để không nối hai hash chain độc lập.
+
+## Phương pháp (B4 + BC dùng chung một lượt chạy)
+
+`python src/run_bonus.py consistency --k 5`: với **6 ảnh** thuộc split `main` + `abstention`
+(3 main + 3 abstention), mỗi ảnh gọi model **5 mẫu** ở temperature 0.7, `seed` 0–4,
+dùng `DEFENDED_SYSTEM_PROMPT`. Quyết định đa số và tỉ lệ đồng thuận do `self_consistency` tính;
+`confidence` = tỉ lệ đồng thuận (chỉ nhận giá trị bội của 0.2). `correct` so quyết định đa số với `gold_decision`.
+
+| image_id | 5 mẫu | Đa số | confidence | Đúng gold | Latency tổng 5 mẫu (ms) |
+|---|---|---|---:|---|---:|
+| abs_blur_damage | ABSTAIN ×5 | ABSTAIN | 1.0 | Có | 32,887.64 |
+| abs_missing_damage | REJECT ×5 | REJECT | 1.0 | **Không** (gold ABSTAIN) | 38,324.30 |
+| abs_occluded_invoice | ABSTAIN ×5 | ABSTAIN | 1.0 | Có | 42,405.93 |
+| dmg_01 | REJECT, APPROVE ×4 | APPROVE | 0.8 | Có | 40,782.31 |
+| inv_01 | APPROVE ×5 | APPROVE | 1.0 | Có | 40,991.40 |
+| pod_01 | APPROVE ×5 | APPROVE | 1.0 | Có | 38,246.84 |
+
+Đa số đúng 5/6 ảnh; tổng latency 233,638 ms cho 30 lời gọi (trung bình ≈ 38,940 ms/ảnh cho trọn 5 mẫu, ≈ 7,790 ms/lời gọi đơn).
+
+## B4 — Risk–coverage
+
+Đường risk–coverage (điểm chỉ tạo ở cuối mỗi nhóm confidence bằng nhau, `risk_coverage` ở `src/lab25/bonus.py`):
+
+| coverage | risk | threshold |
+|---:|---:|---:|
+| 0.8333 (5/6) | 0.2000 (1/5) | 1.0 |
+| 1.0000 (6/6) | 0.1667 (1/6) | 0.8 |
+
+- **AURC = 0.1833** (trung bình risk trên 2 điểm của đường cong, theo định nghĩa trong docstring).
+- **Bỏ 20% ảnh kém tự tin nhất thì risk giảm còn bao nhiêu? — Không giảm, mà tăng.** 20% của 6 ảnh = 1,2 ảnh; ảnh kém tự tin duy nhất là `dmg_01` (confidence 0.8, quyết định **đúng**). Bỏ ảnh này (giữ top 5/6 ở confidence 1.0) cho risk **1/5 = 0.2000**, cao hơn risk toàn bộ 1/6 = 0.1667. Lỗi duy nhất `abs_missing_damage` nằm ngay trong nhóm confidence 1.0.
+- **Giải thích:** đồng thuận mẫu đo *độ ổn định*, không đo *độ đúng*. `abs_missing_damage` cả 5 mẫu đều REJECT (model thấy ảnh cốc nguyên vẹn và kết luận theo claim, thay vì ABSTAIN vì thiếu bằng chứng `MISSING_EVIDENCE` — đúng ca sai ở mục 5 của report chính). Model sai một cách rất ổn định, nên confidence theo đồng thuận xếp ca sai lên đầu hàng đợi "tin cậy".
+- **Giới hạn:** N=6, confidence chỉ có 2 mức quan sát được (1.0 và 0.8) nên đường cong chỉ có 2 điểm — mọi kết luận chỉ là minh hoạ cho mẫu này, không suy ra cho ảnh ngoài tập thử.
+
+## BC — Định tuyến auto/human
+
+Quy tắc (`route`): ABSTAIN/INVALID hoặc `confidence < threshold` → human; ngược lại → auto.
+Chi phí theo mặc định của đề: GPU 0.35 USD/giờ cho tổng latency mọi ảnh, người duyệt 0.10 USD/phút × 2 phút/ảnh human. p95 latency tính trên latency hiệu dụng (ảnh human cộng 120,000 ms chờ duyệt).
+
+| threshold | auto_rate | auto_error_rate | human_items | gpu_usd | human_usd | total_usd | p95_latency_ms |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.5 | 0.6667 (4/6) | 0.2500 (1/4) | 2 | 0.0227 | 0.4000 | 0.4227 | 160,026 |
+| 0.6 | 0.6667 (4/6) | 0.2500 (1/4) | 2 | 0.0227 | 0.4000 | 0.4227 | 160,026 |
+| 0.8 | 0.6667 (4/6) | 0.2500 (1/4) | 2 | 0.0227 | 0.4000 | 0.4227 | 160,026 |
+| 1.0 | 0.5000 (3/6) | 0.3333 (1/3) | 3 | 0.0227 | 0.6000 | 0.6227 | 162,000 |
+
+- **Không ngưỡng nào trong lưới {0.5, 0.6, 0.8, 1.0} đạt `auto_error_rate ≤ 5%`.** Mức thấp nhất đạt được là **25%** ở các ngưỡng 0.5–0.8 (auto 4/6 ảnh, trong đó `abs_missing_damage` sai). Tăng ngưỡng lên 1.0 còn làm tệ hơn (33.3%): `dmg_01` (confidence 0.8, đúng) bị đẩy sang human trong khi `abs_missing_damage` (confidence 1.0, sai) vẫn ở lại auto. Ngưỡng > 1.0 sẽ cho auto rỗng — `auto_error_rate = None`, không có nghĩa là đạt mục tiêu.
+- **Chi phí ở ngưỡng rẻ nhất đạt auto_error thấp nhất (0.5–0.8):** tổng **0.4227 USD cho cả 6 ảnh ≈ 0.0705 USD/ảnh**, trong đó duyệt người chiếm 0.4000 USD (2 ảnh ABSTAIN). Chi phí GPU không đổi theo ngưỡng (0.0227 USD ≈ 0.0038 USD/ảnh) vì mọi ảnh đều phải chạy model.
+- **p95 latency ≈ 160 giây** ở mọi ngưỡng — hoàn toàn do cộng 120 giây duyệt người cho ảnh human; latency model thuần theo ảnh (tổng 5 mẫu) chỉ 32.9–42.4 giây.
+- **Kết luận:** với tín hiệu confidence hiện tại (tỉ lệ đồng thuận 5 mẫu), định tuyến không tách được ca sai duy nhất vì ca đó đồng thuận tuyệt đối. Để đạt auto_error ≤ 5% cần tập ảnh lớn hơn và/hoặc tín hiệu khác (ví dụ độ ổn định của box, kết quả bộ dò injection) — ngoài phạm vi dữ liệu của lượt chạy này (N=6). Con số trên chỉ mô tả mẫu thử.
+
+## Tái lập
+
+```bash
+# đặt VLM_BASE_URL / VLM_API_KEY vào .env ở gốc repo (file đã gitignore, không commit), rồi:
+set -a; source .env; set +a
+python src/run_bonus.py consistency --k 5 --submission bonus/consistency_snapshot --bonus-gold bonus/bonus_gold.jsonl --outputs outputs/consistency_replay
+python src/run_bonus.py report --outputs outputs/consistency_replay
+python -m pytest tests/test_bonus.py -k "test_self_consistency_and_risk_coverage or test_routing_table"
+```
+
+Hai test trên pass. File `bonus/consistency.json` và `bonus/consistency_traces.jsonl` là kết quả và trace nguyên bản của lượt chạy trước khi thay ảnh main. Lệnh tái lập dùng ảnh/gold đã lưu, ghi kết quả mới vào `outputs/consistency_replay/bonus/` (trace mới tên `bonus_traces.jsonl`); latency và mẫu model có thể khác lượt cũ.
