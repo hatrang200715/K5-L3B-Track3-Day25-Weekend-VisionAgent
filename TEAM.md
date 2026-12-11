@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | TODO |
+| 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | Host endpoint Qwen3-VL trên Colab T4/Kaggle, chạy token sweep 4 mức tìm sweet spot, làm bonus B1 (Evidence-Aligned Detection) và BA (kiểm tra số học hoá đơn) |
 | 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | Chuẩn bị/chuẩn hoá 13 ảnh BYOD, gán `gold.jsonl`, viết `geometry.py`, chạy probe & hoàn thiện `converter.py` |
 | 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | Viết enforce_consistency và vẽ overlay, chạy main + overlays |
 | 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA |
@@ -29,7 +29,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## LuongThiHongHanh-2A202603748
 
 - Vai trò: Infra & Sweep Lead
-- Phần đã làm (file / commit):
+- Phần đã làm (file / commit): host endpoint Qwen3-VL-4B trên Colab T4 (và khôi phục trên Kaggle khi Colab hết hạn mức); chạy `run_lab.py sweep` 4 mức `max_pixels` + `find_sweet_spot` (`src/lab25/sweep.py`, commit `d3cb4ed`); bonus B1 + BA: `evidence_aligned`, `invoice_arithmetic_check` (`src/lab25/bonus.py`), `bonus/bonus_gold.jsonl`, kết quả và `bonus_report.md` (commit `f5233d5`, `0230acd`)
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
 
