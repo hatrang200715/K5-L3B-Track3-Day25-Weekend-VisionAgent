@@ -1,8 +1,8 @@
 # TEAM — Lab 25 Vision Agent
 
 - **Tên nhóm:** Weekend (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+- **Level/lớp:** K5-L3B-Track3
+- **Link repo nhóm:** https://github.com/hatrang200715/K5-L3B-Track3-Day25-Weekend-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | TODO |
-| 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | TODO |
+| 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | Chuẩn bị/chuẩn hoá 13 ảnh BYOD, gán `gold.jsonl`, viết `geometry.py`, chạy probe & hoàn thiện `converter.py` |
 | 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | TODO |
 | 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA |
 
@@ -36,9 +36,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## VuongTruongGiang-2A202603834
 
 - Vai trò: Data & Probe Lead
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm (file / commit): Chuẩn bị và chuẩn hoá 13 ảnh trong `submission/images/`, gán nhãn `submission/gold.jsonl`, hoàn thiện `src/lab25/geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`), chạy probe (`submission/convention_probe.json`) và `submission/converter.py`; thay ảnh `sweep_damage.png`, tối ưu khung ảnh `main` và chạy lại `sweep`/`main`.
+- Điều đã hiểu được: Hiểu rõ quy ước toạ độ của VLM (`norm1000`, `xyxy`) cần được đo kiểm thực tế bằng probe thay vì đoán; cách tính IoU, Wilson 95% CI cho mẫu nhỏ và lý do giữ hash chain liên tục trong `raw_traces.jsonl`.
+- Khó khăn và cách xử lý: Ảnh `main` ban đầu bị model khoanh rộng cả thùng/tờ giấy khiến `IoU@0.5` chỉ đạt `0/3`. Đã xử lý bằng cách thay ảnh `sweep` không bản quyền, crop cận vùng bằng chứng cho `dmg_01`/`pod_01`, thêm `evidence_hint` trung tính và chạy lại để kéo lên `2/3` (`mIoU = 0.679`).
 
 ## DoAnhThu-2A202603815
 
