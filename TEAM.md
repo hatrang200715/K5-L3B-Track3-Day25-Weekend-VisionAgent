@@ -30,8 +30,8 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - Vai trò: Infra & Sweep Lead
 - Phần đã làm (file / commit): host endpoint Qwen3-VL-4B trên Colab T4 (và khôi phục trên Kaggle khi Colab hết hạn mức); chạy `run_lab.py sweep` 4 mức `max_pixels` + `find_sweet_spot` (`src/lab25/sweep.py`, commit `d3cb4ed`); bonus B1 + BA: `evidence_aligned`, `invoice_arithmetic_check` (`src/lab25/bonus.py`), `bonus/bonus_gold.jsonl`, kết quả và `bonus_report.md` (commit `f5233d5`, `0230acd`)
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Điều đã hiểu được: Sweet spot là mức `max_pixels` thấp nhất trong kết quả sweep mà `IoU_damage >= 0.5`/box vẫn được coi là sống (`box_survived=true`), tức cấu hình vừa đủ độ nét để khoanh đúng bằng chứng mà còn tiết kiệm visual token, latency và VRAM; phải hiểu đây là cấu hình khuyến nghị của sweep, không tự động áp vào main/stress. PII là thông tin nhận dạng cá nhân (số điện thoại, địa chỉ, STK, khuôn mặt, tên người nhận, GPS/EXIF); ảnh phải che PII để bảo vệ quyền riêng tư và tránh rò rỉ dữ liệu khi repo public hoặc ảnh được gửi tới model/công cụ bên ngoài.
+- Khó khăn và cách xử lý: Google Colab hết free usage limit, sau khi chuyển sang Kaggle thì NGROK vẫn giữ kết nối với Colab dù đã delete session. Đã giải quyết bằng cách tạo riêng môi trường mới và ngrok mới cho team hoàn thành bonus
 
 ## VuongTruongGiang-2A202603834
 
