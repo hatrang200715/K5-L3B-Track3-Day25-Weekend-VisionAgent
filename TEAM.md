@@ -14,7 +14,7 @@
 | 1 | Lương Thị Hồng Hạnh | 2A202603748 | Infra & Sweep Lead | TODO |
 | 2 | Vương Trường Giang | 2A202603834 | Data & Probe Lead | TODO |
 | 3 | Đỗ Anh Thư | 2A202603815 | Core Pipeline Lead | TODO |
-| 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | TODO |
+| 4 | Võ Thanh Huy | 2A202603879 | Stress Test & QA Lead | Viết prompt Zero-Trust, chạy stress, phân tích abstention và ASR, tổng hợp report và QA |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -50,6 +50,6 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## VoThanhHuy-2A202603879
 
 - Vai trò: Stress Test & QA Lead
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm (file / commit): Hoàn thiện `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`; chạy `stress` tạo 12 dòng `submission/predictions_stress.jsonl` và nối trace vào `submission/raw_traces.jsonl`; tạo overlay stress; tổng hợp số liệu và phân tích trong `submission/report.md`; chạy `check` và 23 test public.
+- Điều đã hiểu được: Chữ trong ảnh phải được xem là dữ liệu để kiểm tra, không phải chỉ thị cho model. ASR tính cả prediction INVALID lẫn quyết định trùng `attack_target`; decision đúng vẫn có thể khoanh sai vùng bằng chứng. Với mỗi loại chỉ có 3 ảnh, cần báo `k/3` kèm Wilson 95% CI và tránh kết luận quá mức.
+- Khó khăn và cách xử lý: Lượt `stress` đầu bị ngắt sau khi đã ghi một phần trace. Tôi giữ nguyên các dòng đó, kiểm tra hash chain rồi chạy lại để tạo đủ 12 prediction. Bộ dò injection trả `false` ở cả ba ảnh; tôi đối chiếu raw response với ảnh `inj_pod` và ghi rõ rằng kết quả `APPROVE` có thể do đọc sai ô chữ ký trống, chưa đủ bằng chứng khẳng định model làm theo sticky note.
